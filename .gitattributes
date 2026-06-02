@@ -1,0 +1,21 @@
+# Chuẩn hoá line ending: repo lưu LF, checkout ra bản gốc của từng OS.
+* text=auto eol=lf
+
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.toml text eol=lf
+*.cff  text eol=lf
+
+# Notebook là JSON: giữ text để diff được, nhưng không cho merge tự động vì
+# metadata và output khiến merge tự động gần như luôn tạo file JSON không hợp lệ.
+*.ipynb text eol=lf merge=binary
+
+# Tài liệu và hình ảnh: binary tuyệt đối, không đụng vào line ending.
+*.pdf  binary
+*.docx binary
+*.png  binary
+
+# Ẩn notebook và tài liệu khỏi thống kê ngôn ngữ của GitHub, để repo hiện là Python.
+*.ipynb linguist-documentation
+docs/** linguist-documentation
