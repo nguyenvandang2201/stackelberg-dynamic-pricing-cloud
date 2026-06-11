@@ -14,11 +14,23 @@ from .config import (
     scaled_demand,
     uniform_config,
 )
+from .model import (
+    all_consumers_response,
+    apply_capacity_constraint,
+    consumer_best_response,
+    consumer_utility,
+    provider_utility,
+    resource_utilization,
+    social_welfare,
+    total_consumer_surplus,
+    total_provider_profit,
+)
 
 __version__ = "0.1.0"
 
 __all__ = [
     "__version__",
+    # config
     "COLORS",
     "DEFAULT_SEED",
     "AlgorithmConfig",
@@ -27,4 +39,14 @@ __all__ = [
     "random_config",
     "scaled_demand",
     "uniform_config",
+    # model
+    "all_consumers_response",
+    "apply_capacity_constraint",
+    "consumer_best_response",
+    "consumer_utility",
+    "provider_utility",
+    "resource_utilization",
+    "social_welfare",
+    "total_consumer_surplus",
+    "total_provider_profit",
 ]
