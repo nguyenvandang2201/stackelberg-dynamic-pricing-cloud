@@ -2,6 +2,15 @@
 
 Triển khai trò chơi Stackelberg phi hợp tác nhiều Leader – nhiều Follower:
 Providers (Leaders) đặt giá, Consumers (Followers) chọn lượng tài nguyên thuê.
+
+Ví dụ nhanh:
+
+    >>> from stackelberg import default_config, stackelberg_equilibrium, static_pricing
+    >>> config = default_config()
+    >>> result = stackelberg_equilibrium(config)
+    >>> baseline = static_pricing(config)
+    >>> result.social_welfare > baseline.social_welfare
+    True
 """
 
 from .config import (
@@ -13,6 +22,13 @@ from .config import (
     random_config,
     scaled_demand,
     uniform_config,
+)
+from .equilibrium import (
+    ConvergenceHistory,
+    EquilibriumResult,
+    provider_foc_residual,
+    provider_optimal_price,
+    stackelberg_equilibrium,
 )
 from .model import (
     all_consumers_response,
@@ -49,4 +65,10 @@ __all__ = [
     "social_welfare",
     "total_consumer_surplus",
     "total_provider_profit",
+    # equilibrium
+    "ConvergenceHistory",
+    "EquilibriumResult",
+    "provider_foc_residual",
+    "provider_optimal_price",
+    "stackelberg_equilibrium",
 ]
