@@ -13,6 +13,7 @@ Ví dụ nhanh:
     True
 """
 
+from .baselines import StaticPricingResult, compare_with_static, static_pricing
 from .config import (
     COLORS,
     DEFAULT_SEED,
@@ -71,4 +72,8 @@ __all__ = [
     "provider_foc_residual",
     "provider_optimal_price",
     "stackelberg_equilibrium",
+    # baselines
+    "StaticPricingResult",
+    "compare_with_static",
+    "static_pricing",
 ]
