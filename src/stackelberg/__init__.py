@@ -31,6 +31,14 @@ from .equilibrium import (
     provider_optimal_price,
     stackelberg_equilibrium,
 )
+from .experiments import (
+    SensitivityResult,
+    UniquenessResult,
+    demand_spike_analysis,
+    scalability_analysis,
+    sensitivity_analysis,
+    uniqueness_analysis,
+)
 from .model import (
     all_consumers_response,
     apply_capacity_constraint,
@@ -76,4 +84,11 @@ __all__ = [
     "StaticPricingResult",
     "compare_with_static",
     "static_pricing",
+    # experiments
+    "SensitivityResult",
+    "UniquenessResult",
+    "demand_spike_analysis",
+    "scalability_analysis",
+    "sensitivity_analysis",
+    "uniqueness_analysis",
 ]
