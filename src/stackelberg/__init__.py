@@ -39,6 +39,7 @@ from .experiments import (
     sensitivity_analysis,
     uniqueness_analysis,
 )
+from .gas import DEFAULT_SCENARIOS, GasModel, GasScenario, gas_cost_table
 from .model import (
     all_consumers_response,
     apply_capacity_constraint,
@@ -51,7 +52,7 @@ from .model import (
     total_provider_profit,
 )
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "__version__",
@@ -91,4 +92,9 @@ __all__ = [
     "scalability_analysis",
     "sensitivity_analysis",
     "uniqueness_analysis",
+    # gas
+    "DEFAULT_SCENARIOS",
+    "GasModel",
+    "GasScenario",
+    "gas_cost_table",
 ]
