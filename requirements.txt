@@ -1,3 +1,5 @@
+# Dependencies để chạy mô phỏng. Cách khuyến nghị: pip install -e ".[dev]"
+# (pyproject.toml là nguồn khai báo chính; file này giữ cho tiện dùng nhanh)
 numpy>=1.24
 scipy>=1.10
 pandas>=2.0
@@ -7,3 +9,7 @@ seaborn>=0.12
 # Chạy notebook
 jupyter>=1.0
 tqdm>=4.65
+
+# Kiểm thử và lint
+pytest>=7.4
+ruff>=0.4
