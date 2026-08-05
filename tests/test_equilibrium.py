@@ -97,6 +97,39 @@ def test_foc_residual_small_for_interior_providers(result, config: SystemConfig)
         assert abs(provider_foc_residual(int(j), result.prices, config)) < 0.05
 
 
+def test_optimal_price_stays_below_choke_price(config: SystemConfig):
+    """Giá tối ưu không bao giờ vượt choke price — nơi cầu bằng 0 và lợi nhuận phẳng."""
+    from stackelberg.equilibrium import choke_price
+
+    prices = config.cv + 2.0
+    for j in range(config.n_providers):
+        assert provider_optimal_price(j, prices, config) <= choke_price(j, config) + 1e-6
+
+
+def test_low_wtp_does_not_produce_spurious_high_price():
+    """Hồi quy: WTP thấp từng khiến bộ tối ưu dừng trên vùng phẳng cầu-bằng-0.
+
+    Với w_i = 6 và λ_i·d_ij ≤ 2.5, không ai mua khi p > 6; giá tối ưu phải nằm
+    trong vùng còn cầu, không phải sát biên trên của khoảng tìm kiếm (~cv + 20).
+    """
+    from stackelberg import uniform_config
+
+    config = uniform_config(default_config(), wi_value=6.0, lambda_value=0.05)
+    result = stackelberg_equilibrium(config)
+    assert np.all(result.prices < 6.0)
+    assert result.allocation.sum() > 0.0
+
+
+def test_equilibrium_price_increases_with_wtp():
+    """Cầu mạnh hơn (WTP cao hơn) phải cho giá cân bằng cao hơn."""
+    from stackelberg import uniform_config
+
+    base = default_config()
+    low = stackelberg_equilibrium(uniform_config(base, 6.0, 0.05))
+    high = stackelberg_equilibrium(uniform_config(base, 16.0, 0.05))
+    assert high.prices.mean() > low.prices.mean()
+
+
 def test_provider_optimal_price_maximises_own_profit(config: SystemConfig):
     from stackelberg.model import all_consumers_response, provider_utility
 

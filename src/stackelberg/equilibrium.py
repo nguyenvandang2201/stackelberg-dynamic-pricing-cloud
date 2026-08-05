@@ -90,16 +90,31 @@ class EquilibriumResult:
         return self.allocation.sum(axis=0)
 
 
+def choke_price(j: int, config: SystemConfig) -> float:
+    """Giá cao nhất mà Provider j còn bán được hàng (choke price).
+
+    Consumer i chỉ mua từ j khi w_i / (p_j + λ_i·d_ij) > 1, tức p_j < w_i − λ_i·d_ij.
+    Vượt qua max_i(w_i − λ_i·d_ij) thì cầu tại j bằng 0 với mọi Consumer.
+    """
+    return float(np.max(config.wi - config.lambda_i * config.d_ij[:, j]))
+
+
 def provider_optimal_price(
     j: int,
     prices_current: np.ndarray,
     config: SystemConfig,
     algo: AlgorithmConfig | None = None,
+    grid_points: int = 64,
 ) -> float:
     """Giá tối ưu của Provider j khi giá các Provider khác được giữ cố định.
 
-    Tối đa hoá U_p,j(p_j) = (p_j − c_v,j)·min(Σ_i x_ij*(p), R_max,j) trên khoảng
-    [c_v,j + 0.01, c_v,j + span] bằng Brent's method.
+    Tối đa hoá U_p,j(p_j) = (p_j − c_v,j)·min(Σ_i x_ij*(p), R_max,j).
+
+    Khoảng tìm kiếm được chặn trên bởi choke price: phía trên nó lợi nhuận phẳng
+    bằng 0, và Brent's method trên vùng phẳng đó có thể dừng ở một điểm bất kỳ —
+    đúng là lỗi làm giá cân bằng sai ở các kịch bản WTP thấp. Sau khi chặn, ta
+    quét thô rồi tinh chỉnh cục bộ để tránh cả trường hợp hàm lợi nhuận nhiều đỉnh
+    (xảy ra khi từng Consumer lần lượt rút khỏi thị trường tạo các điểm gấp khúc).
     """
     algo = algo or AlgorithmConfig()
     cv_j = float(config.cv[j])
@@ -112,13 +127,27 @@ def provider_optimal_price(
         demand_j = min(float(x_matrix[:, j].sum()), r_max_j)
         return -(pj - cv_j) * demand_j
 
+    lo = cv_j + 0.01
+    hi = min(cv_j + algo.price_search_span, choke_price(j, config))
+    if hi <= lo:
+        # Không mức giá nào có lãi (chi phí đã vượt WTP cao nhất): giữ giá sàn.
+        return lo
+
+    grid = np.linspace(lo, hi, grid_points)
+    values = [neg_profit(p) for p in grid]
+    k = int(np.argmin(values))
+    bracket = (grid[max(k - 1, 0)], grid[min(k + 1, grid_points - 1)])
+    if bracket[1] <= bracket[0]:
+        return float(grid[k])
+
     result = minimize_scalar(
         neg_profit,
-        bounds=(cv_j + 0.01, cv_j + algo.price_search_span),
+        bounds=bracket,
         method="bounded",
         options={"xatol": 1e-7, "maxiter": 500},
     )
-    return float(result.x)
+    # Chỉ nhận nghiệm tinh chỉnh nếu nó thực sự tốt hơn điểm lưới tốt nhất.
+    return float(result.x) if result.fun <= values[k] else float(grid[k])
 
 
 def provider_foc_residual(
