@@ -20,9 +20,11 @@ from .config import SystemConfig
 
 __all__ = [
     "consumer_best_response",
+    "consumer_best_response_single_source",
     "all_consumers_response",
     "apply_capacity_constraint",
     "consumer_utility",
+    "consumer_utility_separable",
     "provider_utility",
     "total_provider_profit",
     "total_consumer_surplus",
@@ -53,6 +55,30 @@ def consumer_best_response(
     """
     effective_price = np.asarray(prices, dtype=float) + lambda_i * np.asarray(d_ij, dtype=float)
     return np.maximum(0.0, wi / effective_price - 1.0)
+
+
+def consumer_best_response_single_source(
+    prices: np.ndarray,
+    wi: float,
+    lambda_i: float,
+    d_ij: np.ndarray,
+) -> np.ndarray:
+    """Phản hồi tối ưu **thật sự** của Eq. 4.2: dồn toàn bộ cầu vào Provider rẻ nhất.
+
+    Với hàm lợi ích w_i·ln(1 + Σ_j x_ij) − Σ_j (p_j + λ_i·d_ij)·x_ij, phần giá trị
+    chỉ phụ thuộc *tổng* lượng thuê, nên nghiệm KKT là mua hết từ Provider có giá
+    hiệu dụng nhỏ nhất:
+
+        j* = argmin_j (p_j + λ_i·d_ij),   x_ij* = max(0, w_i / p_eff,j* − 1) tại j*
+
+    Hàm này KHÔNG được dùng trong pipeline chính (pipeline tái lập đúng Eq. 5.1 của
+    nghiên cứu). Nó có ở đây để so sánh định lượng — xem `docs/LIMITATIONS.md`.
+    """
+    effective_price = np.asarray(prices, dtype=float) + lambda_i * np.asarray(d_ij, dtype=float)
+    x = np.zeros_like(effective_price)
+    j_best = int(np.argmin(effective_price))
+    x[j_best] = max(0.0, wi / effective_price[j_best] - 1.0)
+    return x
 
 
 def all_consumers_response(prices: np.ndarray, config: SystemConfig) -> np.ndarray:
@@ -97,6 +123,26 @@ def consumer_utility(
     payment = float(np.dot(prices, x_row))
     latency_penalty = lambda_i * float(np.dot(d_ij_row, x_row))
     return float(value - payment - latency_penalty)
+
+
+def consumer_utility_separable(
+    x_row: np.ndarray,
+    wi: float,
+    lambda_i: float,
+    d_ij_row: np.ndarray,
+    prices: np.ndarray,
+) -> float:
+    """Dạng lợi ích *tách được* mà Eq. 5.1 thực sự tối đa hoá:
+
+        Σ_j [ w_i·ln(1 + x_ij) − (p_j + λ_i·d_ij)·x_ij ]
+
+    Khác Eq. 4.2 ở chỗ log lấy trên *từng* x_ij thay vì trên tổng Σ_j x_ij. Dùng
+    để kiểm chứng: best response `consumer_best_response` là nghiệm tối ưu của
+    dạng này, không phải của Eq. 4.2 (xem `docs/LIMITATIONS.md`).
+    """
+    x_row = np.asarray(x_row, dtype=float)
+    effective_price = np.asarray(prices, dtype=float) + lambda_i * np.asarray(d_ij_row, dtype=float)
+    return float(np.sum(wi * np.log1p(x_row) - effective_price * x_row))
 
 
 def provider_utility(

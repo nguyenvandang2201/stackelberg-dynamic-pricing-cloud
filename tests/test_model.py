@@ -131,6 +131,78 @@ def test_provider_profit_at_marginal_cost_is_minus_fixed_cost(config: SystemConf
     assert total_provider_profit(config.cv, x, config) == pytest.approx(-config.cf.sum())
 
 
+def test_social_welfare_independent_of_prices_given_allocation(config: SystemConfig):
+    """Giá triệt tiêu trong SW: mọi khoản Consumer trả đều là thu của Provider.
+
+        SW = Σ w_i·ln(1 + x_i) − Σ λ_i·d_ij·x_ij − Σ c_v,j·x_ij − Σ c_f,j
+
+    Hệ quả: so sánh SW giữa hai cơ chế định giá thực chất là so sánh *phân bổ*,
+    không phải so sánh mức giá.
+    """
+    x = all_consumers_response(config.cv + 2.0, config)
+    sw_low = social_welfare(config.cv + 2.0, x, config)
+    sw_high = social_welfare(config.cv + 7.0, x, config)
+    assert sw_low == pytest.approx(sw_high)
+
+    gross = np.sum(config.wi * np.log1p(x.sum(axis=1)))
+    latency = np.sum(config.lambda_i[:, None] * config.d_ij * x)
+    variable = np.sum(config.cv[None, :] * x)
+    assert sw_low == pytest.approx(gross - latency - variable - config.cf.sum())
+
+
+def test_paper_best_response_optimises_separable_utility(config: SystemConfig):
+    """Eq. 5.1 là nghiệm tối ưu của dạng lợi ích *tách được*, không phải Eq. 4.2.
+
+    Kiểm bằng cách nhiễu từng thành phần x_ij quanh best response: mọi nhiễu đều
+    làm giảm `consumer_utility_separable`.
+    """
+    from stackelberg.model import consumer_utility_separable
+
+    prices = config.cv + 2.0
+    i = 1
+    x_star = consumer_best_response(prices, config.wi[i], config.lambda_i[i], config.d_ij[i])
+    base = consumer_utility_separable(
+        x_star, config.wi[i], config.lambda_i[i], config.d_ij[i], prices
+    )
+    for j in range(config.n_providers):
+        for delta in (-0.2, 0.2):
+            perturbed = x_star.copy()
+            perturbed[j] = max(0.0, perturbed[j] + delta)
+            value = consumer_utility_separable(
+                perturbed, config.wi[i], config.lambda_i[i], config.d_ij[i], prices
+            )
+            assert value <= base + 1e-9
+
+
+def test_paper_best_response_is_dominated_under_eq42(config: SystemConfig):
+    """Dưới Eq. 4.2, mua từ Provider rẻ nhất tốt hơn hẳn best response của Eq. 5.1.
+
+    Ghim lại hệ quả trực tiếp của mâu thuẫn Eq. 4.2 ↔ Eq. 5.1: thặng dư Consumer
+    tại điểm cân bằng bị âm. Xem `docs/LIMITATIONS.md`.
+    """
+    from stackelberg.model import consumer_best_response_single_source
+
+    prices = config.cv + 2.5
+    i = 1
+    args = (config.wi[i], config.lambda_i[i], config.d_ij[i])
+    x_paper = consumer_best_response(prices, *args)
+    x_single = consumer_best_response_single_source(prices, *args)
+
+    u_paper = consumer_utility(x_paper, *args, prices)
+    u_single = consumer_utility(x_single, *args, prices)
+    assert u_single > u_paper
+    assert u_paper < 0.0  # tham gia thị trường theo Eq. 5.1 lại lỗ so với không mua gì
+
+
+def test_single_source_response_buys_from_cheapest_provider_only():
+    from stackelberg.model import consumer_best_response_single_source
+
+    prices = np.array([5.0, 2.0, 9.0])
+    x = consumer_best_response_single_source(prices, wi=10.0, lambda_i=0.0, d_ij=np.zeros(3))
+    assert np.count_nonzero(x) == 1
+    assert x[1] == pytest.approx(10.0 / 2.0 - 1.0)
+
+
 def test_resource_utilization_in_unit_range(config: SystemConfig):
     x = apply_capacity_constraint(all_consumers_response(config.cv + 2.0, config), config.r_max)
     util = resource_utilization(x, config)
