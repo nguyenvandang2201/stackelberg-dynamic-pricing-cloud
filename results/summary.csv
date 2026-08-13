@@ -1,0 +1,2 @@
+sw_static,sw_dynamic,sw_gain_pct,util_dynamic_pct,util_static_pct,iterations,converged,spike_mean_sw_gain_pct,uniqueness_max_cv_pct,gas_mean_saving_pct
+26.44876950358399,52.66722965654708,99.12922470518075,43.281141349467184,68.35932792818366,38,True,32.05603621983949,0.00023301273398766893,95.1330812329283
