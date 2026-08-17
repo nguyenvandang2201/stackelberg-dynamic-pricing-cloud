@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài đặt Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Cài đặt package và dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        run: ruff check src tests
+
+      - name: Chạy test
+        run: pytest
+
+  reproduce:
+    # Chạy lại toàn bộ pipeline mô phỏng để chắc kết quả trong docs/ còn tái lập được.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cài đặt package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Chạy toàn bộ mô phỏng
+        run: python -m stackelberg --all
+
+      - name: Kiểm tra các chỉ số chính không đổi
+        run: |
+          python - <<'PY'
+          import pandas as pd
+
+          summary = pd.read_csv("results/summary.csv").iloc[0]
+          checks = {
+              "SW động": (summary["sw_dynamic"], 52.6672, 1e-3),
+              "SW tĩnh": (summary["sw_static"], 26.4488, 1e-3),
+              "Cải thiện SW (%)": (summary["sw_gain_pct"], 99.129, 1e-2),
+              "Hiệu suất động (%)": (summary["util_dynamic_pct"], 43.281, 1e-2),
+              "Tiết kiệm Gas (%)": (summary["gas_mean_saving_pct"], 95.133, 1e-2),
+          }
+          for name, (actual, expected, tol) in checks.items():
+              assert abs(actual - expected) < tol, f"{name}: {actual} != {expected}"
+              print(f"OK  {name}: {actual:.4f}")
+
+          assert bool(summary["converged"]), "thuật toán không hội tụ"
+          assert summary["uniqueness_max_cv_pct"] < 1.0, "điểm cân bằng không duy nhất"
+          print("Toàn bộ chỉ số chính khớp với docs/RESULTS.md")
+          PY
+
+      - name: Lưu hình và bảng kết quả
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-output
+          path: |
+            figures/
+            results/

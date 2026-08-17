@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Nếu bạn sử dụng mã nguồn hoặc kết quả trong repository này, vui lòng trích dẫn như sau."
+title: "Mô hình Định giá Động và Phân bổ Tài nguyên Tối ưu cho Nền tảng Điện toán Đám mây Phi tập trung: Tiếp cận theo Lý thuyết Trò chơi Phi hợp tác"
+abstract: >-
+  Nghiên cứu mô hình hoá thị trường tài nguyên điện toán đám mây phi tập trung
+  bằng trò chơi Stackelberg phi hợp tác nhiều Leader - nhiều Follower. Providers
+  (nút biên) đặt giá ở tầng Leader, Consumers (dApps) chọn lượng tài nguyên thuê
+  ở tầng Follower. Repository gồm bài nghiên cứu, notebook mô phỏng và một package
+  Python tái lập toàn bộ kết quả: điểm cân bằng, tính duy nhất, ổn định dưới biến
+  động cầu, khả năng mở rộng và chi phí Gas của kiến trúc lai off-chain/on-chain.
+authors:
+  - family-names: "Nguyen"
+    given-names: "Van Dang"
+version: 1.0.0
+date-released: "2026-08-18"
+license: MIT
+repository-code: "https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud"
+keywords:
+  - stackelberg game
+  - non-cooperative game theory
+  - dynamic pricing
+  - resource allocation
+  - decentralized cloud computing
+  - blockchain
+  - zk-SNARK
