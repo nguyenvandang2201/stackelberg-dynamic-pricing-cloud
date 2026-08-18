@@ -12,4 +12,5 @@ tqdm>=4.65
 
 # Kiểm thử và lint
 pytest>=7.4
+pytest-cov>=4.1
 ruff>=0.4

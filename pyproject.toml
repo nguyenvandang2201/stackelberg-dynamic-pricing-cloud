@@ -35,8 +35,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4", "ruff>=0.4"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.4"]
 notebook = ["jupyter>=1.0", "tqdm>=4.65"]
+
+[project.urls]
+Homepage = "https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud"
+Repository = "https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud"
+Documentation = "https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/tree/main/docs"
+Issues = "https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/issues"
+Changelog = "https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/blob/main/CHANGELOG.md"
 
 [project.scripts]
 stackelberg-sim = "stackelberg.cli:main"
@@ -48,6 +55,19 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
+markers = [
+    "slow: test chạy toàn bộ pipeline, mất vài giây (bỏ qua bằng -m 'not slow')",
+]
+
+[tool.coverage.run]
+source = ["stackelberg"]
+branch = true
+
+[tool.coverage.report]
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
 
 [tool.ruff]
 line-length = 100
