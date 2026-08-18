@@ -41,7 +41,7 @@ jobs:
           tar -czf release-assets/simulation-output.tar.gz figures results
 
       - name: Tạo GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           body_path: ${{ github.workspace }}/.github/release-body.md
