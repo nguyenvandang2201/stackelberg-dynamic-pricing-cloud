@@ -1,0 +1,22 @@
+# Môi trường Conda cho mô phỏng.
+#   conda env create -f environment.yml
+#   conda activate stackelberg
+#   pip install -e .          # cài package ở chế độ editable
+name: stackelberg
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy>=1.24
+  - scipy>=1.10
+  - pandas>=2.0
+  - matplotlib>=3.7
+  - seaborn>=0.12
+  # Chạy notebook
+  - jupyter>=1.0
+  - tqdm>=4.65
+  # Kiểm thử và lint
+  - pytest>=7.4
+  - pytest-cov>=4.1
+  - ruff>=0.4
+  - pip

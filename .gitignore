@@ -10,6 +10,15 @@ dist/
 venv/
 env/
 
+# Coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Output khi chạy Docker (figures/ và results/ ở gốc repo vẫn được commit)
+out/
+
 # Temp files từ Word/Office
 ~$*
 *.tmp

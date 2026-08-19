@@ -18,4 +18,9 @@
 
 # Ẩn notebook và tài liệu khỏi thống kê ngôn ngữ của GitHub, để repo hiện là Python.
 *.ipynb linguist-documentation
-docs/** linguist-documentation
+docs/**  linguist-documentation
+paper/** linguist-documentation
+
+# Kết quả sinh ra: gộp gọn trong diff, không tính vào thống kê ngôn ngữ.
+results/*.csv linguist-generated
+figures/*.png linguist-generated
