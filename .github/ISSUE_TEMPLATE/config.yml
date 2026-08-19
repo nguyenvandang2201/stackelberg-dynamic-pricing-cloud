@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Câu hỏi thường gặp
+    url: https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/blob/main/docs/FAQ.md
+    about: Nhiều câu hỏi về mô hình và mã nguồn đã được trả lời ở đây
+  - name: Giới hạn đã biết của mô hình
+    url: https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/blob/main/docs/LIMITATIONS.md
+    about: Xem trước khi báo lỗi — một số hành vi là tính chất đã biết, không phải bug
+  - name: Hướng dẫn tái lập kết quả
+    url: https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/blob/main/docs/REPRODUCIBILITY.md
+    about: Nếu kết quả bạn chạy khác với tài liệu
+  - name: Báo lỗ hổng bảo mật
+    url: https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/security/advisories/new
+    about: Xin báo riêng, không mở issue công khai

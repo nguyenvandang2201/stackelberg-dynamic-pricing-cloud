@@ -1,0 +1,55 @@
+name: Đề xuất tính năng
+description: Đề xuất mở rộng mô hình, thí nghiệm mới, hoặc cải thiện mã nguồn
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Xin xem [ROADMAP.md](https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/blob/main/ROADMAP.md)
+        trước — có thể đề xuất của bạn đã nằm trong kế hoạch, hoặc đã được ghi ở mục
+        "Không nằm trong kế hoạch" kèm lý do.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Loại đề xuất
+      options:
+        - Mở rộng mô hình (cơ chế mới, ràng buộc mới)
+        - Thí nghiệm kiểm chứng mới
+        - Cải thiện mã nguồn / hiệu năng
+        - Cải thiện tài liệu
+        - Khác
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Vấn đề cần giải quyết
+      description: |
+        Mô tả **vì sao** cần điều này, trước khi mô tả nó là gì. Nếu liên quan tới một
+        giới hạn đã biết, xin dẫn tới mục tương ứng trong docs/LIMITATIONS.md.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Đề xuất
+      description: Bạn hình dung nó hoạt động thế nào?
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Ảnh hưởng tới kết quả hiện có
+      description: |
+        Thay đổi này có làm lệch con số nào trong docs/RESULTS.md không? Nếu có thì
+        cần cập nhật cả tài liệu và ngưỡng kiểm trong CI.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Phương án khác đã cân nhắc

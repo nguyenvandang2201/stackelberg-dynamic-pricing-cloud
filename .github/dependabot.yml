@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build"
+      include: scope
+    labels: ["dependencies"]
+    groups:
+      # Gộp các thư viện khoa học vào một PR: cập nhật riêng lẻ dễ gây lệch kết quả
+      # số mà không thấy được nguyên nhân nào gây ra.
+      scientific-stack:
+        patterns:
+          - numpy
+          - scipy
+          - pandas
+          - matplotlib
+          - seaborn
+      dev-tools:
+        patterns:
+          - pytest*
+          - ruff
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci"
+    labels: ["dependencies", "ci"]

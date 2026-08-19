@@ -7,8 +7,32 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    name: Lint và format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cài đặt ruff
+        run: pip install ruff
+
+      - name: Kiểm tra lint
+        run: ruff check src tests
+
+      - name: Kiểm tra format
+        run: ruff format --check src tests
+
   test:
+    name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -29,14 +53,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Lint (ruff)
-        run: ruff check src tests
-
-      - name: Chạy test
-        run: pytest
+      - name: Chạy test kèm coverage
+        run: pytest --cov=stackelberg --cov-report=term-missing --cov-fail-under=95
 
   reproduce:
-    # Chạy lại toàn bộ pipeline mô phỏng để chắc kết quả trong docs/ còn tái lập được.
+    name: Tái lập kết quả mô phỏng
+    # Chạy lại toàn bộ pipeline để chắc kết quả trong docs/ còn tái lập được.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -83,3 +105,25 @@ jobs:
           path: |
             figures/
             results/
+
+  build:
+    name: Build package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Build sdist và wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

@@ -1,0 +1,67 @@
+name: Vấn đề về mô hình
+description: Chỉ ra điểm không nhất quán trong mô hình toán học, hoặc kết luận không được số liệu ủng hộ
+title: "[model] "
+labels: ["model", "research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Đây là loại đóng góp giá trị nhất cho dự án này.** Việc chỉ ra một công thức
+        không nhất quán hay một kết luận suy ra sai đáng giá hơn nhiều so với thêm tính năng.
+
+        Xin xem [docs/LIMITATIONS.md](https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/blob/main/docs/LIMITATIONS.md)
+        trước — nếu vấn đề đã được ghi nhận ở đó, bạn vẫn có thể mở issue để bàn cách sửa.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Loại vấn đề
+      options:
+        - Công thức không nhất quán giữa các phần
+        - Kết luận không được số liệu ủng hộ
+        - Giả định không hợp lý về mặt kinh tế
+        - Thiết kế thí nghiệm có vấn đề
+        - Khác
+    validations:
+      required: true
+
+  - type: textarea
+    id: location
+    attributes:
+      label: Vị trí
+      description: Công thức nào, mục nào trong bài, hàm nào trong mã nguồn?
+      placeholder: |
+        Eq. 5.3 (Chương 5), và hàm `provider_foc_residual` trong src/stackelberg/equilibrium.py
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề
+      description: Nêu rõ điều gì không đúng, và **vì sao**. Có công thức thì càng tốt.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Bằng chứng
+      description: |
+        Số liệu, phản ví dụ, hoặc đoạn code chứng minh. Nếu có test tái hiện được
+        thì lý tưởng.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Đề xuất cách sửa
+      description: Nếu bạn có hướng giải quyết. Không bắt buộc.
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Ảnh hưởng tới kết luận
+      description: Nếu sửa theo hướng bạn đề xuất thì kết quả nào trong bài sẽ đổi?

@@ -1,0 +1,71 @@
+name: Báo lỗi
+description: Báo lỗi trong mã nguồn hoặc kết quả mô phỏng không như mong đợi
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã báo lỗi. Nếu vấn đề nằm ở **mô hình toán học hoặc lập luận
+        nghiên cứu** (không phải lỗi code), hãy chọn template "Vấn đề về mô hình".
+
+        Trước khi gửi, xin xem qua [docs/LIMITATIONS.md](https://github.com/nguyenvandang2201/stackelberg-dynamic-pricing-cloud/blob/main/docs/LIMITATIONS.md)
+        — một số hành vi trông như lỗi thực ra là tính chất đã biết của mô hình.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi
+      description: Bạn mong đợi điều gì, và thực tế xảy ra điều gì?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Cách tái hiện
+      description: Lệnh hoặc đoạn code ngắn nhất tái hiện được lỗi
+      render: shell
+      placeholder: |
+        python -m stackelberg --sensitivity
+        # hoặc
+        from stackelberg import default_config, stackelberg_equilibrium
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output thực tế
+      description: Traceback đầy đủ, hoặc bảng số liệu sai
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: seed
+    attributes:
+      label: Seed
+      description: Seed đã dùng (mặc định 42)
+      placeholder: "42"
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Môi trường
+      description: |
+        Chạy lệnh sau và dán kết quả:
+        ```
+        python -c "import sys, numpy, scipy, pandas, matplotlib; print(sys.version); print('numpy', numpy.__version__); print('scipy', scipy.__version__); print('pandas', pandas.__version__); print('matplotlib', matplotlib.__version__)"
+        ```
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: tests
+    attributes:
+      label: Kết quả pytest
+      description: Output của `pytest -q` (giúp phân biệt lỗi môi trường với lỗi code)
+      render: shell
